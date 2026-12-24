@@ -35,9 +35,9 @@ Front matter fields are defined and checked in `src/content.config.ts`.
 | `src/pages/[...legacy].astro` | Redirects for old addresses |
 | `scripts/verify-dist.mjs` | Post-build checks |
 | `scripts/art/make_sky.py` | Generates the hero sky |
-| `docs/redesign/` | Handoff notes, screenshots, proposed deploy workflow |
+| `docs/redesign/` | Handoff notes and screenshots |
 
-The Hugo setup (`hugo.toml`, `themes/`, `public/`, `.github/workflows/hugo.yaml`) is still here and still builds, minus the author photo.
+On pushes to `live`, `.github/workflows/astro.yaml` runs `npm test` and publishes only `dist/` to GitHub Pages.
 Don't edit `public/`: it is old Hugo output, and Astro does not use it.
 
 Fonts are Chakra Petch, IBM Plex Sans, and IBM Plex Mono, all under the SIL Open Font License and self-hosted.

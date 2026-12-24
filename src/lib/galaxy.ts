@@ -151,7 +151,7 @@ export function createGalaxy(canvas: HTMLCanvasElement) {
     const tall = w / h < 0.8;
     gl.uniform2f(u.size, w, h);
     // WebGL's y axis points up.
-    gl.uniform2f(u.center, w * (tall ? 0.56 : 0.6), h * (tall ? 0.79 : 0.735));
+    gl.uniform2f(u.center, w * (tall ? 0.56 : 0.6), h * (tall ? 0.86 : 0.735));
     gl.uniform1f(u.scale, tall ? w * 0.85 : Math.max(w * 0.43, h * 0.56));
     gl.uniform1f(u.ratio, ratio);
     gl.uniform1f(u.dot, Math.min(1.15, Math.max(0.68, w / 1500)));

@@ -1,0 +1,99 @@
+<!-- A small shuttle in the planet's shadow. The aft edge catches the blue
+     drive light while the dorsal surfaces pick up the sunrise. -->
+<div class="orbit" aria-hidden="true">
+  <svg viewBox="-110 -24 210 48" fill="none">
+    <defs>
+      <linearGradient id="exhaust">
+        <stop stop-color="#007aff" stop-opacity="0"/>
+        <stop offset=".8" stop-color="#199fff" stop-opacity=".65"/>
+        <stop offset="1" stop-color="#cbffff"/>
+      </linearGradient>
+    </defs>
+    <g fill="url(#exhaust)">
+      <path d="M-110 1L1 -3V3Z M-75 10L6 5V9Z"/>
+    </g>
+    <path fill="#758699" d="M2 -5L-11 -21L-1 -20L27 -6L52 -5L62 -9L74 -8L86 -3L99 1L80 5L21 9L1 5Z"/>
+    <path fill="#ffe0ba" d="M-11 -21L0 -21L28 -7L52 -6L62 -10L75 -9L87 -4L99 1L81 -2L26 -4Z"/>
+    <path fill="#172635" d="M56 -5L63 -8L73 -7L80 -4Z M4 4L92 2L75 6L20 10Z"/>
+    <path fill="#bdc9d1" d="M60 0L9 19H-2L23 2Z"/>
+    <path fill="#536377" d="M60 0L12 14L-2 19H10Z"/>
+    <path fill="#ff844e" d="M15 -5H28L40 0H25Z"/>
+    <path stroke="#79ecff" stroke-width="3" d="M1 -4V4M6 5V9"/>
+    <path stroke="#fff" stroke-width="2" d="M1 -2V2M48 -2H52"/>
+    <circle fill="#ff5528" cx="5" cy="18" r="2"/>
+  </svg>
+</div>
+
+<style>
+  .orbit {
+    position: absolute;
+    top: var(--horizon);
+    width: 100%;
+    height: clamp(4.25rem, 6vw, 7rem);
+    pointer-events: none;
+  }
+
+  svg {
+    position: absolute;
+    --length: clamp(5rem, 9vw, 10rem);
+    width: var(--length);
+    left: 0;
+    top: 0;
+    margin-left: calc(var(--length) / -2);
+    margin-top: calc(var(--length) * -24 / 210);
+    --parked: translate(14vw, clamp(2.89rem, 4.08vw, 4.76rem)) rotate(-7deg);
+    transform: var(--parked);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    svg {
+      transform: var(--flight, var(--parked));
+    }
+  }
+</style>
+
+<script>
+  const orbit = document.querySelector<HTMLElement>('.orbit')!;
+  const ship = orbit.querySelector('svg')!;
+  const hero = orbit.closest<HTMLElement>('.hero')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let width = 0;
+  let height = 0;
+  let distance = 1;
+  let progress = 0;
+  let frame = 0;
+  let last = 0;
+
+  // Follow a shallow arc through the clear band above the copy. Ease wheel
+  // steps and stop requesting frames once the ship reaches its destination.
+  function fly(now: number) {
+    frame = 0;
+    if (hero.dataset.motion !== 'on' || still.matches) return;
+    const target = Math.min(1, Math.max(0, scrollY / distance));
+    const delta = target - progress;
+    const ease = 1 - Math.exp(-Math.max(1, now - last) / 125);
+    progress += Math.abs(delta) < 0.0005 ? delta : delta * ease;
+    last = now;
+    const x = 0.14 + progress * 0.72;
+    const y = 0.33 + 2.7 * (x - 0.5) ** 2;
+    const angle = Math.atan(5.4 * (x - 0.5) * height / width);
+    ship.style.setProperty('--flight', `translate3d(${x * width}px, ${y * height}px, 0) rotate(${angle}rad)`);
+    if (Math.abs(delta) >= 0.0005) frame = requestAnimationFrame(fly);
+  }
+
+  function schedule() {
+    if (frame || !width || hero.dataset.motion !== 'on' || still.matches) return;
+    last = performance.now();
+    frame = requestAnimationFrame(fly);
+  }
+
+  new ResizeObserver(() => {
+    width = orbit.offsetWidth;
+    height = orbit.offsetHeight;
+    distance = orbit.offsetTop * 0.82;
+    schedule();
+  }).observe(orbit);
+  new MutationObserver(schedule).observe(hero, { attributeFilter: ['data-motion'] });
+  addEventListener('scroll', schedule, { passive: true });
+  still.addEventListener('change', schedule);
+</script>

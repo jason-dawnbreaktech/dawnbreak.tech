@@ -1,15 +1,16 @@
 :root {
   color-scheme: dark;
 
-  /* Colour: one night, one light source */
-  --night: #060914;
-  --planet: #04060e;
-  --raised: #0c1222;
-  --line: #1e283d;
-  --paper: #ede5d8;
-  --dust: #97a3b8;
-  --amber: #f2b35c;
-  --ember: #d9733a;
+  /* Colour: warm paper, ember and reflected blue */
+  --night: #08090d;
+  --planet: #050609;
+  --raised: #101319;
+  --line: #292c33;
+  --paper: #f1e9de;
+  --dust: #a7abb5;
+  --amber: #ff9966;
+  --ember: #ff673c;
+  --cyan: #63dcff;
 
   /* Type */
   --display: var(--font-chakra), sans-serif;
@@ -108,7 +109,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--cyan);
   outline-offset: 4px;
 }
 

@@ -40,7 +40,7 @@ const jsonLd = article && {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={site.author} />
-    <meta name="theme-color" content="#060914" />
+    <meta name="theme-color" content="#08090d" />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
 
     <meta property="og:site_name" content={site.name} />
@@ -67,6 +67,7 @@ const jsonLd = article && {
 
     <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png" />
+    <link rel="icon" type="image/svg+xml" href="/images/phoenix.svg" />
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title={site.name} href="/index.xml" />
     {feed && <link rel="alternate" type="application/rss+xml" title={feed.title} href={feed.href} />}

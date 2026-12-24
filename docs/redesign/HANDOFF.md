@@ -21,10 +21,9 @@ Removed from the pages, `static/`, and the committed Hugo `public/` folder, and 
 
 ## To deploy, when ready
 
-1. Replace `.github/workflows/hugo.yaml` with `docs/redesign/astro-pages.yaml`. **Merging this branch to `live` without that step deploys the old Hugo site again.**
-2. Merge to `live`.
-3. In the repository's Pages settings, turn on Enforce HTTPS.
-4. Later, once you are happy, delete the Hugo files and `public/`.
+The Astro workflow in `.github/workflows/astro.yaml` replaces the Hugo workflow.
+Merging to `live` runs the checks and deploys only `dist/` to GitHub Pages.
+The legacy Hugo files and `public/` can be retired separately.
 
 ## Known issues
 

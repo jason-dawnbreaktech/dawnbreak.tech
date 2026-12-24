@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="160 470 840 800" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Coordinates follow the original Procreate drawing. The wing and
+       reflection share a bend on either side of the asymmetric tail. -->
+  <defs>
+    <g id="wing">
+      <path d="M549 862C474 805 530 775 445 730S380 589 394 554C310 668 423 727 466 761S463 839 549 862Z"/>
+      <path d="M470 806C458 754 377 759 330 632C349 774 400 735 470 806Z"/>
+      <path d="M438 798C396 754 362 782 338 740Q356 796 438 798Z
+               M427 828C402 790 364 816 335 775Q365 823 427 828Z
+               M459 857C417 813 396 857 349 823Q378 854 459 857Z
+               M481 869C422 845 402 892 350 846Q397 909 481 869Z
+               M513 865C462 881 465 908 407 904Q458 931 513 865Z
+               M499 858Q463 810 442 804Q457 841 499 858Z
+               M508 906Q479 902 457 932Q487 935 508 906Z
+               M535 892Q512 910 506 951Q535 930 535 892Z
+               M543 874Q563 866 567 912Z"/>
+    </g>
+    <g id="dawn">
+      <path d="M310 621Q213 721 195 853L230 851M191 917Q191 899 215 899H361Q385 899 387 914"/>
+      <path d="M278 868H317M302 861V876"/>
+    </g>
+    <g id="water">
+      <path d="M192 924Q192 945 231 945H354C394 945 374 924 404 924
+               M282 958Q220 953 220 971T279 984L352 982C409 982 400 953 322 958"/>
+      <path stroke-width="8" d="M219 1004L500 1000M239 1046H442M263 1092H438M299 1132H456M350 1180H486"/>
+    </g>
+    <g id="bird">
+      <use href="#wing"/>
+      <use href="#wing" transform="translate(1150 0) scale(-1 1)"/>
+      <path d="M518 774Q516 762 535 752C544 724 572 723 588 701L580 731Q592 721 605 724Q600 736 579 743Q612 764 612 815Q612 838 576 880C523 815 604 775 547 766Q533 765 518 774Z"/>
+      <path d="M548 749L544 752" stroke-width="11"/>
+      <path d="M544 907L566 957L574 933L583 945L596 907Q574 1026 674 1032Q626 1052 594 1015Q619 1060 670 1067Q604 1077 580 999Q571 1070 649 1120Q598 1115 577 1073Q569 1107 586 1128L565 1120C608 1180 695 1129 683 1076C754 1178 605 1224 565 1142Q562 1204 635 1237C428 1234 595 1075 564 1005Q536 1060 487 1037Q579 1021 544 907Z"/>
+      <path d="M552 1041C536 1102 477 1112 467 1170C461 1104 519 1077 552 1041Z"/>
+    </g>
+    <g id="sun">
+      <path d="M407 552Q574 478 736 542"/>
+      <use href="#dawn"/>
+      <use href="#dawn" transform="translate(1160 0) scale(-1 1)"/>
+    </g>
+    <g id="reflection">
+      <use href="#water"/>
+      <use href="#water" transform="translate(1160 -4) scale(-1 1)"/>
+    </g>
+  </defs>
+  <g stroke-width="18">
+    <use href="#sun" stroke="#ff3919"/>
+    <use href="#bird" stroke="#ff4814"/>
+    <use href="#reflection" stroke="#007bff"/>
+  </g>
+  <g stroke-width="9">
+    <use href="#sun" stroke="#ffb457"/>
+    <use href="#bird" stroke="#ffdc79"/>
+    <use href="#reflection" stroke="#60edff"/>
+  </g>
+</svg>

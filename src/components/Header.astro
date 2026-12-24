@@ -10,7 +10,9 @@ const path = Astro.url.pathname;
 ---
 
 <header class:list={['wrap', { overlay }]}>
-  <a class="brand" href="/" aria-current={path === '/' ? 'page' : undefined}>{site.name}</a>
+  <a class="brand" href="/" aria-current={path === '/' ? 'page' : undefined}>
+    <img src="/images/phoenix.svg" width="84" height="80" alt={`${site.name} home`} />
+  </a>
   <nav aria-label="Main">
     <ul class="plain-list">
       {
@@ -30,10 +32,10 @@ const path = Astro.url.pathname;
   header {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    gap: 0 2rem;
-    padding-block: 1.1rem;
+    gap: 0 1rem;
+    padding-block: 0.75rem;
     font-family: var(--display);
     font-size: 1rem;
   }
@@ -46,8 +48,21 @@ const path = Astro.url.pathname;
   }
 
   .brand {
-    font-weight: 600;
-    font-size: 1.2rem;
+    padding: 0;
+  }
+
+  .brand img {
+    width: 3rem;
+  }
+
+  .overlay .brand img {
+    width: clamp(3rem, 6.5vw, 6rem);
+    filter: drop-shadow(0 0 3px rgb(255 77 22 / 0.32));
+  }
+
+  nav a:hover {
+    color: var(--cyan);
+    text-decoration-color: currentColor;
   }
 
   ul {
@@ -67,7 +82,7 @@ const path = Astro.url.pathname;
     text-underline-offset: 0.45em;
   }
 
-  @media (max-width: 26rem) {
+  @media (max-width: 22rem) {
     nav {
       width: 100%;
     }

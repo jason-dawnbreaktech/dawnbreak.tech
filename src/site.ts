@@ -16,7 +16,7 @@ export const site = {
   social: [
     { label: 'GitHub', href: 'https://github.com/jason-dawnbreaktech/' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/jasoncocrehamjr/' },
-    { label: 'X', href: 'https://x.com/JC_Alan___' },
+    { label: 'X', href: 'https://x.com/JC__Alan_' },
     { label: 'YouTube', href: 'https://www.youtube.com/@JC-Alan' },
   ],
   /**
