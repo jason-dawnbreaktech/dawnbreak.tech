@@ -1,0 +1,11 @@
+---
+import PageHeader from '../components/PageHeader.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+---
+
+<SiteLayout title="Page not found" description="There is no page at this address." noindex>
+  <div class="wrap">
+    <PageHeader title="Page not found" description="There is no page at this address. It may have moved, or the link may be mistyped." />
+    <p><a href="/posts/">Browse the writing</a> or <a href="/">go to the homepage</a>.</p>
+  </div>
+</SiteLayout>

@@ -1,0 +1,85 @@
+---
+import { formatDate, readingTime, type Post } from '../lib/content';
+import TermLinks from './TermLinks.astro';
+
+interface Props {
+  post: Post;
+  /** Larger headline, for the lead story on the homepage. */
+  lead?: boolean;
+  heading?: 'h2' | 'h3';
+}
+
+const { post, lead = false, heading: Heading = 'h2' } = Astro.props;
+const { title, description, date, tags, draft } = post.data;
+---
+
+<article class:list={{ feature: lead }}>
+  <div class="meta quiet">
+    <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
+    <span>{readingTime(post.body)} minute read</span>
+    {draft && <span class="draft">Draft</span>}
+  </div>
+  <div class="body">
+    <Heading><a href={`/posts/${post.id}/`}>{title}</a></Heading>
+    <p>{description}</p>
+    <div class="quiet"><TermLinks taxonomy="tags" terms={tags} /></div>
+  </div>
+</article>
+
+<style>
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 1rem var(--gap);
+  }
+
+  .meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 0.5rem;
+  }
+
+  h2,
+  h3 {
+    font-size: clamp(1.75rem, 1.3rem + 2vw, 3rem);
+    font-weight: 300;
+    max-width: 18em;
+  }
+
+  .feature :is(h2, h3) {
+    font-size: var(--t-title);
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  .body a {
+    text-decoration-line: none;
+  }
+
+  .body :is(h2, h3) a:hover {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.12em;
+  }
+
+  p {
+    margin-block: 1.25rem 1rem;
+    max-width: 34em;
+    font-size: var(--t-lead);
+    line-height: 1.45;
+  }
+
+  @media (max-width: 48rem) {
+    article {
+      grid-template-columns: 1fr;
+    }
+
+    .meta {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 0 1.25rem;
+      padding-top: 0;
+    }
+  }
+</style>

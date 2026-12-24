@@ -1,0 +1,92 @@
+---
+/**
+ * The DAWNBREAK wordmark, drawn rather than typeset: 100 units tall, single
+ * strokes, cut corners. Two halves, so tall screens can stack them.
+ * Gradients place the light where the hero's sun is.
+ */
+const GAP = 9.75;
+// Open strokes run past 0 and 100, so the viewBox trims every end flat.
+const letters: Record<string, [width: number, path: string]> = {
+  D: [36, 'M3.2 3.2H21L32.8 17V83L21 96.8H3.2Z'],
+  A: [42, 'M2.1 108L16 3.2H26L39.9 108M7.8 66H34.2'],
+  W: [58, 'M2.4 -8L13.6 96.8H17.4L27 14H31L40.6 96.8H44.4L55.6 -8'],
+  N: [36, 'M3.2 108V3.2H7.4L28.6 96.8H32.8V-8'],
+  B: [36, 'M3.2 3.2H21L31 14V38L21.5 48.5L32.8 60V84L21 96.8H3.2ZM3.2 48.5H22'],
+  R: [36, 'M3.2 108V3.2H21L32.8 16V42L21 55H3.2M20.5 55L34 108'],
+  E: [32, 'M32 3.2H3.2V96.8H32M3.2 48.5H28'],
+  K: [38, 'M3.2 -8V108M37.6 -8L15.5 48.5H3.2M15.5 48.5L36.2 105'],
+};
+
+/** Move a path sideways. Baked into the numbers so all letters share one gradient. */
+const shift = (d: string, by: number) =>
+  d
+    .replace(/([ML])(-?[\d.]+)/g, (_, c, x) => c + (+x + by).toFixed(2))
+    .replace(/H(-?[\d.]+)/g, (_, x) => `H${(+x + by).toFixed(2)}`);
+
+const halves = [
+  { word: 'DAWN', wide: 295, tall: 150, tallY: 190 },
+  { word: 'BREAK', wide: 84, tall: 150, tallY: 86 },
+].map(({ word, ...light }) => {
+  let x = 0;
+  const strokes = [...word].map((letter) => {
+    const [width, d] = letters[letter];
+    const at = x;
+    x += width + GAP;
+    return shift(d, at);
+  });
+  return { word, strokes, width: x - GAP, ...light };
+});
+
+const stops = [
+  [0, '#ffd08a'],
+  [0.34, '#f6dfbd'],
+  [0.58, '#ede5d8'],
+  [1, '#b9c0cc'],
+] as const;
+---
+
+{
+  halves.map(({ word, strokes, width, wide, tall, tallY }) => (
+    <svg viewBox={`0 0 ${width} 100`} class={word.toLowerCase()} aria-hidden="true">
+      <defs>
+        <radialGradient id={`${word}-wide`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform={`translate(${wide} 86) scale(293 160)`}>
+          {stops.map(([offset, color]) => <stop offset={offset} stop-color={color} />)}
+        </radialGradient>
+        <radialGradient id={`${word}-tall`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform={`translate(${tall} ${tallY}) scale(270 225)`}>
+          {stops.map(([offset, color]) => <stop offset={offset} stop-color={color} />)}
+        </radialGradient>
+      </defs>
+      {strokes.map((d) => <path d={d} />)}
+    </svg>
+  ))
+}
+
+<style>
+  svg {
+    display: block;
+    height: var(--cap);
+    width: auto;
+    fill: none;
+    stroke-width: 6.2;
+    stroke-miterlimit: 12;
+    stroke-linejoin: miter;
+  }
+
+  .dawn {
+    stroke: url(#DAWN-wide);
+  }
+
+  .break {
+    stroke: url(#BREAK-wide);
+  }
+
+  @media (max-aspect-ratio: 4/5) {
+    .dawn {
+      stroke: url(#DAWN-tall);
+    }
+
+    .break {
+      stroke: url(#BREAK-tall);
+    }
+  }
+</style>

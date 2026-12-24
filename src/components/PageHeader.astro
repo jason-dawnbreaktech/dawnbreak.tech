@@ -1,0 +1,24 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<header>
+  <h1 class="page-title">{title}</h1>
+  {description && <p class="lead">{description}</p>}
+</header>
+
+<style>
+  header {
+    padding-block: clamp(2.5rem, 7vw, 6rem) clamp(3rem, 6vw, 5rem);
+  }
+
+  .lead {
+    margin-top: 1.25rem;
+    max-width: 34em;
+  }
+</style>

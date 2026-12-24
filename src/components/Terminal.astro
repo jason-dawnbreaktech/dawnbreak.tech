@@ -1,0 +1,132 @@
+---
+/**
+ * A small terminal that types to itself. Purely decorative, so it is hidden from
+ * screen readers. The text below is what shows without JavaScript or with reduced motion.
+ * It runs while the closest [data-motion] ancestor is set to "on".
+ */
+---
+
+<div class="terminal" aria-hidden="true"><pre><span class="prompt">~ $</span> npm start
+<span class="out">
+&gt; dawnbreak@2.0.0 start
+&gt; node sunrise.js
+
+Sunrise ready in 8m 20s</span></pre></div>
+
+<style>
+  .terminal {
+    /* Fixed height: typing never moves the page. */
+    height: calc(7 * 1.6em + 2.2rem);
+    padding: 1.1rem 1.3rem;
+    overflow: hidden;
+    background: rgb(12 18 34 / 0.75);
+    clip-path: polygon(0 0, calc(100% - 1.1rem) 0, 100% 1.1rem, 100% 100%, 1.1rem 100%, 0 calc(100% - 1.1rem));
+    font-family: var(--mono);
+    font-size: clamp(0.72rem, 0.55rem + 0.75vw, 0.9rem);
+    line-height: 1.6;
+  }
+
+  pre {
+    margin: 0;
+    font: inherit;
+  }
+
+  .terminal :global(.prompt) {
+    color: var(--amber);
+  }
+
+  .terminal :global(.out) {
+    color: var(--dust);
+  }
+
+  .terminal :global(.cursor) {
+    background: var(--amber);
+    animation: blink 1.1s steps(1) infinite;
+  }
+
+  :global([data-motion='off']) .terminal :global(.cursor) {
+    animation-play-state: paused;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  /** Type a string, erase n characters (a typo being fixed), or print output. */
+  type Step = string | { erase: number } | { print: string };
+
+  // Lines stay within 36 characters so they fit a small phone.
+  const scenes: Step[][] = [
+    ['npm strat', { erase: 3 }, 'art', { print: '\n> dawnbreak@2.0.0 start\n> node sunrise.js\n\nSunrise ready in 8m 20s' }],
+    ['kubeclt get', { erase: 7 }, 'ctl get pods', {
+      print: 'NAME      STATUS             AGE\nsunrise   Running            4.5e9y\ncoffee    CrashLoopBackOff   3d\nsleep     Pending            9d',
+    }],
+    ['rustscan -a localhost', { print: 'Open 127.0.0.1:443\n\n1 host up. It is this website.\nYou are already in.' }],
+    ['terraform plan', { print: '  + novel.first_draft\n      ending = (known after apply)\n\nPlan: 1 to add, 0 to change,\n      0 to destroy.' }],
+    ['git push --forec', { erase: 2 }, 'ce', { print: 'Are you sure? It is Friday.' }],
+    ['sudo systemctl start weekend', { print: 'Failed to start weekend.service:\nUnit is masked by on-call.service.' }],
+  ];
+
+  const pre = document.querySelector('.terminal pre');
+  const stage = pre?.closest<HTMLElement>('[data-motion]');
+
+  if (pre && stage && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const span = (className: string, text = '') => {
+      const el = document.createElement('span');
+      el.className = className;
+      el.textContent = text;
+      return el;
+    };
+
+    const running = () =>
+      new Promise<void>((resolve) => {
+        if (stage.dataset.motion === 'on') return resolve();
+        const observer = new MutationObserver(() => {
+          if (stage.dataset.motion !== 'on') return;
+          observer.disconnect();
+          resolve();
+        });
+        observer.observe(stage, { attributeFilter: ['data-motion'] });
+      });
+    const wait = async (ms: number) => {
+      await new Promise((resolve) => setTimeout(resolve, ms));
+      await running();
+    };
+
+    const play = async (steps: Step[]) => {
+      const typed = document.createTextNode('');
+      const cursor = span('cursor', ' ');
+      pre.replaceChildren(span('prompt', '~ $'), ' ', typed, cursor);
+      await wait(900);
+      for (const step of steps) {
+        if (typeof step === 'string') {
+          for (const character of step) {
+            typed.data += character;
+            await wait(character === ' ' ? 130 : 45 + Math.random() * 75);
+          }
+        } else if ('erase' in step) {
+          await wait(420); // the moment of noticing
+          for (let i = 0; i < step.erase; i++) {
+            typed.data = typed.data.slice(0, -1);
+            await wait(65);
+          }
+          await wait(160);
+        } else {
+          await wait(450);
+          cursor.remove();
+          pre.append('\n', span('out', step.print), '\n', span('prompt', '~ $'), ' ', cursor);
+        }
+      }
+      await wait(4200);
+    };
+
+    (async () => {
+      await wait(1800); // let the sunrise finish first
+      for (let i = 0; ; i = (i + 1) % scenes.length) await play(scenes[i]);
+    })();
+  }
+</script>

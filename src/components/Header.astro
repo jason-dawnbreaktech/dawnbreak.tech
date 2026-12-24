@@ -1,0 +1,79 @@
+---
+import { site } from '../site';
+
+interface Props {
+  overlay?: boolean;
+}
+
+const { overlay = false } = Astro.props;
+const path = Astro.url.pathname;
+---
+
+<header class:list={['wrap', { overlay }]}>
+  <a class="brand" href="/" aria-current={path === '/' ? 'page' : undefined}>{site.name}</a>
+  <nav aria-label="Main">
+    <ul class="plain-list">
+      {
+        site.nav.map(({ label, href }) => (
+          <li>
+            <a href={href} aria-current={path === href ? 'page' : path.startsWith(href) ? 'true' : undefined}>
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<style>
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 2rem;
+    padding-block: 1.1rem;
+    font-family: var(--display);
+    font-size: 1rem;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 5;
+    max-width: none;
+  }
+
+  .brand {
+    font-weight: 600;
+    font-size: 1.2rem;
+  }
+
+  ul {
+    display: flex;
+    gap: clamp(1rem, 3vw, 2.5rem);
+  }
+
+  a {
+    display: inline-block;
+    padding-block: 0.5rem;
+    text-decoration-line: none;
+  }
+
+  nav a:hover,
+  nav a[aria-current] {
+    text-decoration-line: underline;
+    text-underline-offset: 0.45em;
+  }
+
+  @media (max-width: 26rem) {
+    nav {
+      width: 100%;
+    }
+
+    ul {
+      justify-content: space-between;
+    }
+  }
+</style>

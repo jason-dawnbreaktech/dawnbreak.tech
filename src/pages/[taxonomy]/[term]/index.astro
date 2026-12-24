@@ -1,0 +1,37 @@
+---
+import ArticleList from '../../../components/ArticleList.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import { getPosts, getTerms, taxonomies, taxonomyKeys } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return taxonomyKeys.flatMap((taxonomy) =>
+    getTerms(posts, taxonomy).map((term) => ({
+      params: { taxonomy, term: term.slug },
+      props: { taxonomy, term },
+    })),
+  );
+}
+
+const { taxonomy, term } = Astro.props;
+---
+
+<SiteLayout
+  title={term.name}
+  description={`Dawnbreak writing filed under ${term.name}.`}
+  feed={{ href: `/${taxonomy}/${term.slug}/index.xml`, title: `Dawnbreak: ${term.name}` }}
+>
+  <div class="wrap">
+    <PageHeader title={term.name} />
+    <ArticleList posts={term.posts} />
+    <p><a href={`/${taxonomy}/`}>All {taxonomies[taxonomy].toLowerCase()}</a></p>
+  </div>
+</SiteLayout>
+
+<style>
+  p {
+    padding-top: 2rem;
+    border-top: var(--rule);
+  }
+</style>

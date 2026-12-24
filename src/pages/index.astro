@@ -1,0 +1,95 @@
+---
+import ArticleCard from '../components/ArticleCard.astro';
+import Hero from '../components/Hero.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getPosts, getProjects } from '../lib/content';
+import { github, site } from '../site';
+
+const [lead, ...rest] = await getPosts();
+const recent = rest.slice(0, 3);
+const projects = (await getProjects()).filter((p) => p.data.featured).slice(0, 3);
+---
+
+<SiteLayout overlayHeader>
+  <Hero />
+
+  <div class="wrap">
+    <section class="block" aria-labelledby="writing">
+      <div class="top">
+        <h2 id="writing" class="section-title">Writing</h2>
+        <a href="/posts/">All writing</a>
+      </div>
+      {lead && <ArticleCard post={lead} lead heading="h3" />}
+      {recent.map((post) => <ArticleCard {post} heading="h3" />)}
+    </section>
+
+    <section class="block" aria-labelledby="projects">
+      <div class="top">
+        <h2 id="projects" class="section-title">Projects</h2>
+        <a href="/projects/">All projects</a>
+      </div>
+      {projects.map((project) => <ProjectCard {project} heading="h3" />)}
+    </section>
+
+    <section class="author" aria-labelledby="author">
+      <h2 id="author" class="section-title">{site.author}</h2>
+      <div>
+        <p class="lead">
+          IT systems engineer working across servers, cloud, identity, and security. Away from work: bouldering,
+          coding, gaming, and a first novel in progress.
+        </p>
+        <ul class="plain-list">
+          <li><a href="/about/">About me</a></li>
+          <li><a href="/contact/">Get in touch</a></li>
+          <li><a href={github}>GitHub</a></li>
+          {site.resume && <li><a href={site.resume}>Résumé</a></li>}
+        </ul>
+      </div>
+    </section>
+  </div>
+</SiteLayout>
+
+<style>
+  .block {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    padding-top: var(--section);
+  }
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: var(--rule);
+  }
+
+  .author {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: 2rem var(--gap);
+    padding-top: 1.5rem;
+    margin-top: var(--section);
+    border-top: var(--rule);
+  }
+
+
+  .author .lead {
+    margin-bottom: 1.25rem;
+    max-width: 32em;
+  }
+
+  .author ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.75rem;
+  }
+
+  @media (max-width: 48rem) {
+    .author {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

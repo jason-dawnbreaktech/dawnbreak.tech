@@ -1,0 +1,30 @@
+---
+import { slugify, type Taxonomy } from '../lib/content';
+
+interface Props {
+  taxonomy: Taxonomy;
+  terms: string[];
+}
+
+const { taxonomy, terms } = Astro.props;
+---
+
+<ul class="plain-list">
+  {terms.map((term) => <li><a href={`/${taxonomy}/${slugify(term)}/`}>{term}</a></li>)}
+</ul>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1.1rem;
+  }
+
+  a {
+    text-decoration-color: var(--line);
+  }
+
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+</style>

@@ -1,0 +1,85 @@
+---
+import { render } from 'astro:content';
+import TermLinks from '../../components/TermLinks.astro';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { formatDate, getPosts, getProjects, readingTime } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { id: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+const { post, newer, older } = Astro.props;
+const { title, description, date, lastmod, authors, tags, categories, series, draft } = post.data;
+const { Content, headings } = await render(post);
+const project = (await getProjects()).find((p) => p.data.relatedPost?.id === post.id);
+const day = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<ArticleLayout
+  {title}
+  {description}
+  {headings}
+  {draft}
+  article={{ published: date, modified: lastmod, tags, author: authors.join(', ') }}
+>
+  <dl slot="facts">
+    <div>
+      <dt>Published</dt>
+      <dd><time datetime={day(date)}>{formatDate(date)}</time></dd>
+    </div>
+    {
+      lastmod && (
+        <div>
+          <dt>Updated</dt>
+          <dd><time datetime={day(lastmod)}>{formatDate(lastmod)}</time></dd>
+        </div>
+      )
+    }
+    <div>
+      <dt>Author</dt>
+      <dd><TermLinks taxonomy="authors" terms={authors} /></dd>
+    </div>
+    <div>
+      <dt>Reading time</dt>
+      <dd>{readingTime(post.body)} minutes</dd>
+    </div>
+    <div>
+      <dt>Categories</dt>
+      <dd><TermLinks taxonomy="categories" terms={categories} /></dd>
+    </div>
+    <div>
+      <dt>Tags</dt>
+      <dd><TermLinks taxonomy="tags" terms={tags} /></dd>
+    </div>
+    {
+      series.length > 0 && (
+        <div>
+          <dt>Series</dt>
+          <dd><TermLinks taxonomy="series" terms={series} /></dd>
+        </div>
+      )
+    }
+  </dl>
+
+  <Content />
+
+  <ul slot="after" class="plain-list">
+    {project && <li>Case study: <a href={`/projects/${project.id}/`}>{project.data.title}</a></li>}
+    {newer && <li>Newer: <a href={`/posts/${newer.id}/`}>{newer.data.title}</a></li>}
+    {older && <li>Older: <a href={`/posts/${older.id}/`}>{older.data.title}</a></li>}
+    <li><a href="/posts/">All writing</a></li>
+  </ul>
+</ArticleLayout>
+
+<style>
+  .plain-list {
+    display: grid;
+    gap: 0.6rem;
+    padding-top: 1.5rem;
+    border-top: var(--rule);
+  }
+</style>
