@@ -1,0 +1,80 @@
+---
+import { getEntry, render } from 'astro:content';
+import PageHeader from '../components/PageHeader.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { github, site } from '../site';
+import '../styles/prose.css';
+
+const { Content } = await render((await getEntry('pages', 'about'))!);
+---
+
+<SiteLayout
+  title="About"
+  description="JC Alan is an IT systems engineer who writes about technology and is working on a first novel."
+>
+  <div class="wrap">
+    <PageHeader title={site.author} />
+    <div class="columns">
+      <dl>
+        <div>
+          <dt>Professionally</dt>
+          <dd>Infrastructure, cloud, identity, and security to standards like NIST and CMMC.</dd>
+        </div>
+        <div>
+          <dt>Creatively</dt>
+          <dd>Code, games, and a first novel.</dd>
+        </div>
+      </dl>
+      <div>
+        <div class="prose"><Content /></div>
+        <ul class="plain-list">
+          <li><a href="/projects/">See the projects</a></li>
+          <li><a href="/contact/">Get in touch</a></li>
+          <li><a href={github}>GitHub</a></li>
+          {site.resume && <li><a href={site.resume}>Résumé</a></li>}
+        </ul>
+      </div>
+    </div>
+  </div>
+</SiteLayout>
+
+<style>
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 2.5rem var(--gap);
+    padding-top: 2.5rem;
+    border-top: var(--rule);
+  }
+
+  dl {
+    display: grid;
+    align-content: start;
+    gap: 2rem var(--gap);
+    max-width: 22rem;
+  }
+
+  dt {
+    font-family: var(--display);
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+
+  dd {
+    color: var(--dust);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.75rem;
+    margin-top: 2.5rem;
+  }
+
+  @media (max-width: 60rem) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+</style>

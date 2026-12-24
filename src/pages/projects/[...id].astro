@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { formatDate, getProjects } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return (await getProjects()).map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { title, description, date, status, stack, repo, cover, coverAlt = '', relatedPost, draft } = project.data;
+const { Content, headings } = await render(project);
+const post = relatedPost && (await getEntry(relatedPost));
+---
+
+<ArticleLayout {title} {description} {headings} {draft}>
+  {
+    cover && (
+      <Image
+        slot="cover"
+        class="cover"
+        src={cover}
+        alt={coverAlt}
+        widths={[480, 900, 1400, 2000]}
+        sizes="92vw"
+        loading="eager"
+      />
+    )
+  }
+  <dl slot="facts">
+    <div>
+      <dt>Status</dt>
+      <dd>{status}</dd>
+    </div>
+    <div>
+      <dt>Date</dt>
+      <dd><time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time></dd>
+    </div>
+    <div>
+      <dt>Built with</dt>
+      <dd>{stack.join(', ')}</dd>
+    </div>
+    {repo && (
+      <div>
+        <dt>Source</dt>
+        <dd><a href={repo}>View on GitHub</a></dd>
+      </div>
+    )}
+  </dl>
+
+  <Content />
+
+  <ul slot="after" class="plain-list">
+    {post && <li>Step-by-step guide: <a href={`/posts/${post.id}/`}>{post.data.title}</a></li>}
+    {repo && <li><a href={repo}>Source code on GitHub</a></li>}
+    <li><a href="/projects/">All projects</a></li>
+  </ul>
+</ArticleLayout>
+
+<style>
+  .cover {
+    width: 100%;
+    max-height: 40rem;
+    object-fit: cover;
+    object-position: 0 0;
+    margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .plain-list {
+    display: grid;
+    gap: 0.6rem;
+    padding-top: 1.5rem;
+    border-top: var(--rule);
+  }
+</style>

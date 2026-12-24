@@ -1,0 +1,172 @@
+---
+import type { MarkdownHeading } from 'astro';
+import SiteLayout from './SiteLayout.astro';
+import '../styles/prose.css';
+
+/** Shared reading layout for articles and case studies. The aside slot holds the facts. */
+interface Props {
+  title: string;
+  description: string;
+  headings: MarkdownHeading[];
+  article?: { published: Date; modified?: Date; tags: string[]; author: string };
+  draft?: boolean;
+}
+
+const { title, description, headings, article, draft } = Astro.props;
+const contents = headings.filter(({ depth }) => depth === 2 || depth === 3);
+---
+
+<SiteLayout {title} {description} {article}>
+  <article class="wrap">
+    <header>
+      {draft && <span class="draft">Draft</span>}
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+    </header>
+    <slot name="cover" />
+    <div class="columns">
+      <aside>
+        <div class="facts"><slot name="facts" /></div>
+        {
+          contents.length >= 3 && (
+            <nav aria-labelledby="contents">
+              <h2 id="contents">On this page</h2>
+              <ul class="plain-list">
+                {contents.map(({ depth, slug, text }) => (
+                  <li class:list={{ sub: depth === 3 }}>
+                    <a href={`#${slug}`}>{text}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+      </aside>
+      <div>
+        <div class="prose"><slot /></div>
+        <div class="after"><slot name="after" /></div>
+      </div>
+    </div>
+  </article>
+</SiteLayout>
+
+<script>
+  // Copy buttons need JavaScript to work, so JavaScript adds them.
+  for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
+    const box = document.createElement('div');
+    box.className = 'code-block';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy';
+    button.textContent = 'Copy';
+    button.setAttribute('aria-live', 'polite');
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent!.trimEnd());
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Select the text to copy it';
+      }
+      setTimeout(() => (button.textContent = 'Copy'), 2000);
+    });
+    pre.replaceWith(box);
+    box.append(pre, button);
+  }
+</script>
+
+<style>
+  header {
+    padding-block: clamp(2.5rem, 7vw, 6rem) clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  h1 {
+    font-size: clamp(2.1rem, 1.4rem + 3.3vw, 4.4rem);
+    font-weight: 300;
+    line-height: 1.02;
+    max-width: 17em;
+  }
+
+  .lead {
+    margin-top: 1.5rem;
+    max-width: 34em;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(12rem, 3fr) minmax(0, 9fr);
+    gap: 3rem var(--gap);
+    padding-top: 2.5rem;
+    border-top: var(--rule);
+  }
+
+  aside {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    font-size: var(--t-small);
+    line-height: 1.5;
+  }
+
+  .facts :global(dl) {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .facts :global(dt) {
+    color: var(--dust);
+  }
+
+  nav {
+    position: sticky;
+    top: 2rem;
+    max-width: 17rem;
+  }
+
+  nav h2 {
+    font-family: var(--text);
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: normal;
+    color: var(--dust);
+  }
+
+  nav li {
+    margin-top: 0.55rem;
+  }
+
+  nav .sub {
+    padding-left: 1rem;
+  }
+
+  nav a {
+    text-decoration-line: none;
+  }
+
+  nav a:hover {
+    text-decoration-line: underline;
+  }
+
+  .after {
+    max-width: var(--measure);
+  }
+
+  .after:not(:empty) {
+    margin-top: 4rem;
+  }
+
+  @media (max-width: 60rem) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 1.75rem;
+    }
+
+    .facts :global(dl) {
+      grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    }
+
+    nav {
+      position: static;
+      max-width: none;
+    }
+  }
+</style>

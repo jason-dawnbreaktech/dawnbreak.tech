@@ -1,0 +1,21 @@
+---
+import type { Post } from '../lib/content';
+import ArticleCard from './ArticleCard.astro';
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ol class="plain-list">
+  {posts.map((post) => <li><ArticleCard {post} /></li>)}
+</ol>
+
+<style>
+  li {
+    padding-block: clamp(2rem, 4vw, 3.5rem);
+    border-top: var(--rule);
+  }
+</style>

@@ -1,0 +1,385 @@
+---
+import { getImage } from 'astro:assets';
+import sky from '../assets/sky.webp';
+import { site } from '../site';
+import Flyby from './Flyby.astro';
+import Terminal from './Terminal.astro';
+import Wordmark from './Wordmark.astro';
+
+const large = await getImage({ src: sky, format: 'webp', quality: 84 });
+const small = await getImage({ src: sky, width: 1400, format: 'webp', quality: 80 });
+---
+
+<!--
+  Back to front: painted sky, turning galaxy, dawn glow, wordmark, planet, copy.
+  Everything except the galaxy is an image or CSS, so without JavaScript or
+  WebGL the scene is still complete. With reduced motion the galaxy holds still.
+-->
+<section class="hero" data-motion="off">
+  <picture class="sky">
+    <source media="(max-width: 50rem)" srcset={small.src} />
+    <img src={large.src} alt="" width={sky.width} height={sky.height} fetchpriority="high" />
+  </picture>
+  <canvas class="stars" aria-hidden="true"></canvas>
+  <div class="glow" aria-hidden="true"></div>
+
+  <h1>
+    <span class="visually-hidden">{site.name}</span>
+    <span class="word"><Wordmark /></span>
+  </h1>
+
+  <div class="planet" aria-hidden="true"></div>
+  <div class="flare" aria-hidden="true"></div>
+  <Flyby />
+
+  <div class="copy wrap">
+    <div>
+      <p>{site.description}</p>
+      <ul class="plain-list">
+        <li><a href="/posts/">Read the writing</a></li>
+        <li><a href="/projects/">See the projects</a></li>
+      </ul>
+    </div>
+    <Terminal />
+    <button type="button" hidden>Pause motion</button>
+  </div>
+</section>
+
+<style>
+  .hero {
+    /* Geometry: the planet's edge peaks at --horizon, the sun sits on that edge. */
+    --horizon: min(65svh, 46vw + 15rem);
+    --r: 260vw;
+    --sun-x: 66.5%;
+    --sun-y: calc(var(--horizon) + 0.52vw);
+    /* Letter height: fill the width, but stay clear of the navigation. */
+    --cap: min(21.2vw, calc(var(--horizon) - 5.5rem));
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: max(100svh, calc(var(--horizon) + 15rem));
+    background: var(--night);
+  }
+
+  .hero > :not(.copy) {
+    position: absolute;
+  }
+
+  .sky,
+  .stars,
+  .glow,
+  .planet {
+    inset: 0;
+  }
+
+  .sky img {
+    width: 100%;
+    height: calc(var(--horizon) + 6vw);
+    object-fit: cover;
+    object-position: 60% 40%;
+  }
+
+  .stars {
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.6s ease-out;
+    /* Quieter behind the navigation. */
+    mask-image: linear-gradient(rgb(0 0 0 / 0.25) 4rem, #000 11rem);
+  }
+
+  /* The galaxy takes over from the painted clouds, which stay as faint depth. */
+  .sky {
+    transition: opacity 1.6s ease-out;
+  }
+
+  .hero.live .stars {
+    opacity: 1;
+  }
+
+  .hero.live .sky {
+    opacity: 0.4;
+  }
+
+  .glow {
+    background:
+      radial-gradient(34vw 17vw at var(--sun-x) var(--sun-y), rgb(255 78 13 / 0.62), rgb(255 47 9 / 0.26) 42%, transparent 72%),
+      radial-gradient(85vw 30vw at var(--sun-x) var(--sun-y), rgb(209 43 16 / 0.3), rgb(30 63 115 / 0.2) 50%, transparent 74%);
+  }
+
+  h1 {
+    /* The baseline sinks slightly behind the planet: enough to rise from it, still legible. */
+    top: calc(var(--horizon) - var(--cap) * 0.975);
+    left: 0;
+    right: 0;
+  }
+
+  .word {
+    display: flex;
+    justify-content: center;
+    gap: calc(var(--cap) * 0.0975);
+  }
+
+  .planet {
+    --edge: calc(var(--horizon) + var(--r));
+    background:
+      radial-gradient(circle at 50% var(--edge), var(--planet) calc(var(--r) - 1px), transparent calc(var(--r) + 0.5px));
+  }
+
+  /* Blue reflection just inside the limb, tapering before the hot rim. */
+  .planet::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at 50% var(--edge),
+      transparent calc(var(--r) - 16px),
+      rgb(0 108 255 / 0.34) calc(var(--r) - 3px),
+      var(--cyan) calc(var(--r) - 1px),
+      rgb(0 130 255 / 0.55) var(--r),
+      transparent calc(var(--r) + 5px)
+    );
+    mask-image: linear-gradient(90deg, transparent, #000 21%, transparent 47%);
+  }
+
+  .planet::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at 50% var(--edge),
+      transparent calc(var(--r) - 5px),
+      rgb(255 57 6 / 0.88) calc(var(--r) - 2px),
+      #fff1c6 calc(var(--r) - 0.5px),
+      rgb(255 72 12 / 0.92) calc(var(--r) + 2px),
+      transparent calc(var(--r) + 14px)
+    );
+    mask-image: radial-gradient(43vw 40vw at var(--sun-x) var(--sun-y), #000, rgb(0 0 0 / 0.45) 45%, transparent);
+  }
+
+  .flare {
+    left: var(--sun-x);
+    top: var(--sun-y);
+    width: clamp(9rem, 24vw, 26rem);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    mix-blend-mode: screen;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        closest-side,
+        #fff3da,
+        rgb(255 222 165 / 0.8) 3%,
+        rgb(255 134 55 / 0.42) 9%,
+        rgb(255 67 9 / 0.18) 20%,
+        rgb(255 53 7 / 0.07) 38%,
+        rgb(255 47 9 / 0.02) 62%,
+        transparent 90%
+      ),
+      radial-gradient(50% 0.7% at 50% 50%, rgb(255 226 178 / 0.55), transparent);
+  }
+
+  .copy {
+    position: relative;
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+    gap: 1.25rem var(--gap);
+    align-items: start;
+    padding-top: calc(var(--horizon) + clamp(4.25rem, 6vw, 7rem));
+    padding-bottom: 1.5rem;
+    /* Fade the planet into the page instead of ending on a line. */
+    background: linear-gradient(transparent calc(100% - 9rem), var(--night));
+  }
+
+  .copy p {
+    max-width: 25em;
+    font-size: clamp(1.25rem, 1rem + 1.1vw, 1.875rem);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  .copy ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin-top: 1.25rem;
+  }
+
+  .copy a {
+    display: inline-block;
+    padding-block: 0.4rem;
+    text-underline-offset: 0.36em;
+    text-decoration-color: var(--ember);
+  }
+
+  .copy a:hover,
+  .copy a:focus-visible {
+    color: var(--cyan);
+    text-decoration-color: currentColor;
+  }
+
+  button {
+    grid-column: 1 / -1;
+    justify-self: end;
+    padding: 0.4rem 0;
+    border: 0;
+    background: none;
+    color: var(--dust);
+    font: inherit;
+    font-size: var(--t-small);
+    cursor: pointer;
+  }
+
+  button:hover {
+    color: var(--amber);
+  }
+
+  /* Stack before the terminal loses room for 36 monospace characters plus padding. */
+  @media (max-width: 55rem) {
+    .copy {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 33rem) {
+    .hero {
+      --horizon: max(13rem, min(65svh, 46vw + 15rem));
+      --cap: min(21.2vw, calc(var(--horizon) - 7.5rem));
+    }
+  }
+
+  /* Tall screens: stack the word so the letters stay enormous. */
+  @media (max-aspect-ratio: 4/5) {
+    .hero {
+      --cap: min(calc((100vw - 2 * var(--gutter)) / 2.23), calc((var(--horizon) - 7.5rem) / 2.075));
+      --horizon: min(60svh, 88vw + 9rem);
+      --r: 300vw;
+    }
+
+    h1 {
+      top: calc(var(--horizon) - var(--cap) * 2.075);
+      left: var(--gutter);
+    }
+
+    .word {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .glow {
+      background:
+        radial-gradient(60vw 34vw at var(--sun-x) var(--sun-y), rgb(255 78 13 / 0.6), rgb(255 47 9 / 0.25) 42%, transparent 72%),
+        radial-gradient(130vw 70vw at var(--sun-x) var(--sun-y), rgb(209 43 16 / 0.3), rgb(30 63 115 / 0.2) 50%, transparent 74%);
+    }
+
+    .copy {
+      grid-template-columns: 1fr;
+      padding-top: calc(var(--horizon) + 4.5rem);
+    }
+
+    button {
+      justify-self: start;
+    }
+  }
+
+  /* One moment on load: the word and the light come up together. */
+  @media (prefers-reduced-motion: no-preference) {
+    .word {
+      animation: rise 2.4s var(--ease) both;
+    }
+
+    .glow,
+    .flare,
+    .planet::before,
+    .planet::after {
+      animation: dawn 3s ease-out both;
+    }
+
+    .hero[data-paused] :is(.word, .glow, .flare),
+    .hero[data-paused] .planet::before,
+    .hero[data-paused] .planet::after {
+      animation-play-state: paused;
+    }
+
+    @keyframes rise {
+      from {
+        transform: translateY(22%);
+      }
+    }
+
+    @keyframes dawn {
+      from {
+        opacity: 0.15;
+      }
+    }
+  }
+</style>
+
+<script>
+  import { createGalaxy } from '../lib/galaxy';
+
+  // One switch for everything that moves here. The terminal reads data-motion too.
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const canvas = hero.querySelector('canvas')!;
+  const button = hero.querySelector('button')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let galaxy = createGalaxy(canvas);
+  let last = 0;
+  let request = 0;
+  let onScreen = true;
+  let paused = false;
+
+  const tick = (now: number) => {
+    request = requestAnimationFrame(tick);
+    galaxy?.draw(Math.min((now - last) / 1000, 0.1));
+    last = now;
+  };
+
+  const update = () => {
+    cancelAnimationFrame(request);
+    const moving = onScreen && !paused && !still.matches && !document.hidden;
+    hero.dataset.motion = moving ? 'on' : 'off';
+    button.hidden = still.matches;
+    if (moving && galaxy) {
+      last = performance.now();
+      request = requestAnimationFrame(tick);
+    }
+  };
+
+  if (galaxy) {
+    const { target } = galaxy;
+    new ResizeObserver(() => {
+      galaxy?.resize();
+      galaxy?.draw(0);
+    }).observe(canvas);
+    hero.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      target.x = e.clientX / innerWidth - 0.5;
+      target.y = e.clientY / innerHeight - 0.5;
+    });
+    hero.addEventListener('pointerleave', () => (target.x = target.y = 0));
+    addEventListener('scroll', () => (target.scroll = Math.min(scrollY / hero.offsetHeight, 1)), { passive: true });
+    // If the browser reclaims the GPU, the painted sky comes back.
+    canvas.addEventListener('webglcontextlost', () => {
+      galaxy = undefined;
+      hero.classList.remove('live');
+      update();
+    });
+    hero.classList.add('live');
+  }
+
+  new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+    update();
+  }).observe(hero);
+  document.addEventListener('visibilitychange', update);
+  still.addEventListener('change', update);
+  button.addEventListener('click', () => {
+    paused = !paused;
+    hero.toggleAttribute('data-paused', paused);
+    button.textContent = paused ? 'Resume motion' : 'Pause motion';
+    update();
+  });
+  update();
+</script>

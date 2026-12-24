@@ -1,0 +1,48 @@
+---
+/**
+ * Redirects for addresses the Hugo site served that have no page of their own
+ * now: aliases, page/1 stubs, and leftovers from empty drafts and theme demos.
+ * A leftover stops redirecting as soon as real content is published there.
+ */
+import { getPosts, getTerms, taxonomyKeys } from '../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const real = new Set(posts.map((p) => `posts/${p.id}`));
+  const redirects: Record<string, string> = {
+    'about-us': '/about/',
+    'about-hugo': '/about/',
+    'posts/page/1': '/posts/',
+  };
+
+  for (const taxonomy of taxonomyKeys) {
+    for (const { slug } of getTerms(posts, taxonomy)) {
+      real.add(`${taxonomy}/${slug}`);
+      redirects[`${taxonomy}/${slug}/page/1`] = `/${taxonomy}/${slug}/`;
+    }
+  }
+
+  const leftovers = [
+    'posts/deploy-large-apps',
+    'posts/satisfy-usb-policies',
+    'posts/solidworks-file-patch',
+    'tags/cmmc',
+    'tags/solidworks',
+    'series/cmmc',
+    'categories/its',
+    'categories/syntax',
+    'categories/theme-demo',
+    'authors/lone-coder',
+  ];
+  for (const path of leftovers) {
+    if (real.has(path)) continue;
+    const parent = `/${path.split('/')[0]}/`;
+    redirects[path] = parent;
+    if (parent !== '/posts/') redirects[`${path}/page/1`] = parent;
+  }
+
+  return Object.entries(redirects).map(([legacy, to]) => ({ params: { legacy }, props: { to } }));
+}
+
+return Astro.redirect(Astro.props.to, 301);
+---

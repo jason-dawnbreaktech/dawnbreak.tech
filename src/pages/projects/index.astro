@@ -1,0 +1,32 @@
+---
+import PageHeader from '../../components/PageHeader.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { getProjects } from '../../lib/content';
+import { github } from '../../site';
+
+const projects = await getProjects();
+const description = 'Case studies: the problem, the decisions, and what shipped.';
+---
+
+<SiteLayout title="Projects" {description}>
+  <div class="wrap">
+    <PageHeader title="Projects" {description} />
+    <ul class="plain-list">
+      {projects.map((project) => <li><ProjectCard {project} /></li>)}
+    </ul>
+    <p>More code, including Intune packaging scripts and small PowerShell tools, is on <a href={github}>GitHub</a>.</p>
+  </div>
+</SiteLayout>
+
+<style>
+  li {
+    padding-block: clamp(2rem, 4vw, 3.5rem);
+    border-top: var(--rule);
+  }
+
+  p {
+    padding-top: 2rem;
+    border-top: var(--rule);
+  }
+</style>

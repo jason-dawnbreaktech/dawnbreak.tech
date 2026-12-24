@@ -1,0 +1,47 @@
+---
+import ArticleList from '../../components/ArticleList.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import TermLinks from '../../components/TermLinks.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { getPosts, getTerms } from '../../lib/content';
+
+const posts = await getPosts();
+const description = 'Articles on systems, infrastructure, and the ideas around them, newest first.';
+const categories = getTerms(posts, 'categories').map((t) => t.name);
+const tags = getTerms(posts, 'tags').map((t) => t.name);
+---
+
+<SiteLayout title="Writing" {description} feed={{ href: '/posts/index.xml', title: 'Dawnbreak: Writing' }}>
+  <div class="wrap">
+    <PageHeader title="Writing" {description} />
+    <ArticleList {posts} />
+    <dl class="quiet">
+      <div>
+        <dt>Categories</dt>
+        <dd><TermLinks taxonomy="categories" terms={categories} /></dd>
+      </div>
+      <div>
+        <dt>Tags</dt>
+        <dd><TermLinks taxonomy="tags" terms={tags} /></dd>
+      </div>
+      <div>
+        <dt>Follow</dt>
+        <dd><a href="/posts/index.xml">RSS feed</a></dd>
+      </div>
+    </dl>
+  </div>
+</SiteLayout>
+
+<style>
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem var(--gap);
+    padding-top: 2rem;
+    border-top: var(--rule);
+  }
+
+  dd {
+    color: var(--paper);
+  }
+</style>

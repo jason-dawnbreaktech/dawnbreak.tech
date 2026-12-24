@@ -1,0 +1,47 @@
+---
+import PageHeader from '../../components/PageHeader.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { getPosts, getTerms, taxonomies, taxonomyKeys } from '../../lib/content';
+
+export const getStaticPaths = () => taxonomyKeys.map((taxonomy) => ({ params: { taxonomy }, props: { taxonomy } }));
+
+const { taxonomy } = Astro.props;
+const terms = getTerms(await getPosts(), taxonomy);
+const title = taxonomies[taxonomy];
+---
+
+<SiteLayout {title} description={`Browse Dawnbreak writing by ${title.toLowerCase()}.`}>
+  <div class="wrap">
+    <PageHeader {title} />
+    <ul class="plain-list">
+      {
+        terms.map(({ name, slug, posts }) => (
+          <li>
+            <a href={`/${taxonomy}/${slug}/`}>{name}</a>
+            <span class="quiet">
+              {posts.length} {posts.length === 1 ? 'article' : 'articles'}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</SiteLayout>
+
+<style>
+  li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1rem;
+    border-top: var(--rule);
+  }
+
+  a {
+    font-family: var(--display);
+    font-size: clamp(1.4rem, 1.2rem + 1vw, 2rem);
+    line-height: 1.15;
+    text-decoration-line: none;
+  }
+</style>
